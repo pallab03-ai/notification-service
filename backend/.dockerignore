@@ -1,0 +1,79 @@
+# =============================================================================
+# .dockerignore - files excluded from the Docker build context
+# =============================================================================
+
+# VCS
+.git
+.gitignore
+.gitattributes
+.github
+
+# Local environment
+.env
+.env.*
+!.env.example
+.venv
+venv
+env
+ENV
+
+# Python
+__pycache__
+**/__pycache__
+*.py[cod]
+*$py.class
+*.so
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.coverage
+.coverage.*
+htmlcov
+coverage.xml
+.tox
+.nox
+dist
+build
+*.egg-info
+*.egg
+
+# IDEs
+.idea
+.vscode
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Tests (kept out of production images; CI images copy them in explicitly)
+tests
+.pytest.ini
+tox.ini
+
+# Documentation
+docs
+*.md
+!README.md
+
+# Docker artefacts
+docker-compose*.yml
+Dockerfile
+.dockerignore
+
+# Local data & secrets
+secrets
+*.pem
+*.key
+*.crt
+firebase-service-account.json
+fcm-credentials.json
+
+# Logs
+logs
+*.log
+celerybeat-schedule
+celerybeat.pid
+
+# Postgres / Redis local data
+postgres-data
+redis-data

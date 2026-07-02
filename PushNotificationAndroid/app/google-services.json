@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "113330701211",
+    "project_id": "push-notification-system-6ea71",
+    "storage_bucket": "push-notification-system-6ea71.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:113330701211:android:483e1c1cd9e6911c6b973e",
+        "android_client_info": {
+          "package_name": "com.pallab.pushnotification"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDawjopBcShjlRqn_ctml4NZzqeFwAsWGA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

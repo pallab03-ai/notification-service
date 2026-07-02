@@ -1,0 +1,257 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "push-notification-backend"
+version = "1.0.0"
+description = "Production-grade multi-channel push notification system"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+authors = [
+    { name = "Push Notification Team" }
+]
+keywords = [
+    "fastapi",
+    "push-notification",
+    "celery",
+    "redis",
+    "postgresql",
+    "firebase",
+    "fcm"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3 :: Only",
+    "Framework :: FastAPI",
+    "Topic :: Communications",
+]
+dependencies = [
+    "fastapi[standard]>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.5.0",
+    "sqlalchemy[asyncio]>=2.0.35",
+    "alembic>=1.13.0",
+    "asyncpg>=0.29.0",
+    "psycopg2-binary>=2.9.9",
+    "redis>=5.0.0",
+    "celery[redis]>=5.4.0",
+    "firebase-admin>=6.5.0",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "python-multipart>=0.0.9",
+    "httpx>=0.27.0",
+    "email-validator>=2.2.0",
+    "tenacity>=9.0.0",
+    "structlog>=24.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=5.0.0",
+    "httpx>=0.27.0",
+    "black>=24.10.0",
+    "ruff>=0.6.0",
+    "isort>=5.13.0",
+    "mypy>=1.11.0",
+    "types-redis>=4.6.0",
+    "types-passlib>=1.7.7",
+    "fakeredis>=2.21.0",
+    "pre-commit>=4.0.0",
+    "ipython>=8.27.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-org/push-notification-system"
+Documentation = "https://github.com/your-org/push-notification-system/blob/main/README.md"
+Repository = "https://github.com/your-org/push-notification-system"
+Issues = "https://github.com/your-org/push-notification-system/issues"
+
+[tool.setuptools]
+packages = []
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.git
+  | \.venv
+  | venv
+  | build
+  | dist
+  | migrations/versions
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "build",
+    "dist",
+    "migrations/versions",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "B",
+    "C4",
+    "UP",
+    "N",
+    "SIM",
+    "RUF",
+    "ASYNC",
+    "S",
+    "TCH",
+    "PIE",
+    "PT",
+    "Q",
+    "RET",
+    "YTT",
+    "ERA",
+    "PL",
+    "TRY",
+]
+ignore = [
+    "E501",
+    "PLR0913",
+    "PLR2004",
+    "TRY003",
+    "B008",
+    "S101",
+    "ERA001",
+]
+unfixable = [
+    "F401",
+    "F841",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401", "F403"]
+"tests/**/*.py" = ["S101", "S105", "S106", "PLR2004", "ARG", "FBT"]
+"alembic/**/*.py" = ["E501", "ERA001"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+[tool.isort]
+profile = "black"
+line_length = 100
+multi_line_output = 3
+include_trailing_comma = true
+force_grid_wrap = 0
+use_parentheses = true
+ensure_newline_before_comments = true
+known_third_party = [
+    "fastapi",
+    "pydantic",
+    "sqlalchemy",
+    "alembic",
+    "celery",
+    "redis",
+    "firebase_admin",
+    "jose",
+    "passlib",
+    "httpx",
+    "uvicorn",
+    "structlog",
+    "tenacity",
+]
+known_first_party = ["app"]
+skip_glob = ["**/migrations/versions/*"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+warn_return_any = true
+warn_unreachable = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+implicit_reexport = true
+plugins = [
+    "pydantic.mypy",
+    "sqlalchemy.ext.mypy.plugin",
+]
+exclude = [
+    "build",
+    "dist",
+    ".venv",
+    "venv",
+    "migrations/versions",
+]
+[[tool.mypy.overrides]]
+module = "firebase_admin.*"
+ignore_missing_imports = true
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--showlocals",
+    "--tb=short",
+]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests (require a real Postgres at TEST_DATABASE_URL)",
+    "e2e: End-to-end tests",
+    "slow: Slow running tests",
+]
+filterwarnings = [
+    "error",
+    "ignore::DeprecationWarning:firebase_admin.*",
+    "ignore::DeprecationWarning:google.*",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+omit = [
+    "*/tests/*",
+    "*/migrations/versions/*",
+    "*/__init__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "pass",
+    "\\.\\.\\.",
+]
