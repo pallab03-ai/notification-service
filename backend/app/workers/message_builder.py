@@ -10,17 +10,13 @@ from firebase_admin import messaging
 from app.models.device import Device, Platform
 from app.models.notification import Notification, Priority
 
-#: Default time-to-live for a notification on the device (4 hours).
 DEFAULT_TTL_SECONDS: int = 4 * 60 * 60
-#: Maximum title length (matches notification column VARCHAR(255)).
 MAX_TITLE_LENGTH: int = 255
-#: Maximum body length (soft cap; FCM payload limit is 4 KB).
 MAX_BODY_LENGTH: int = 4096
 
 _FCM_PRIORITY_NORMAL: str = "normal"
 _FCM_PRIORITY_HIGH: str = "high"
 
-# ponytail: dict keeps the priority mapping in one place; if/elif would be 5+ lines.
 _PRIORITY_TO_FCM: dict[Priority, str] = {
     Priority.LOW: _FCM_PRIORITY_NORMAL,
     Priority.NORMAL: _FCM_PRIORITY_NORMAL,
@@ -44,11 +40,10 @@ class MessageBuildException(Exception):  # noqa: N818
 
 
 def _coerce_data_value(value: Any) -> str:
-    """Coerce a data payload value to str (FCM requires dict[str, str])."""
+    """Coerce data payload value to str (FCM requires dict[str, str])."""
     if isinstance(value, str):
         return value
     if isinstance(value, bool):
-        # bool is an int subclass; explicit "true"/"false" beats "1"/"0".
         return "true" if value else "false"
     if isinstance(value, (int, float)):
         return str(value)
@@ -70,34 +65,11 @@ class FirebaseMessageBuilder:
     def ttl_seconds(self) -> int:
         return self._ttl_seconds
 
-    @staticmethod
-    def _validate_title(title: str) -> str:
-        stripped = (title or "").strip()
-        if not stripped:
-            raise MessageBuildException("title must not be empty", code="empty_title")
-        if len(stripped) > MAX_TITLE_LENGTH:
-            raise MessageBuildException(
-                f"title must be at most {MAX_TITLE_LENGTH} characters", code="title_too_long"
-            )
-        return stripped
-
-    @staticmethod
-    def _validate_body(body: str) -> str:
-        stripped = (body or "").strip()
-        if not stripped:
-            raise MessageBuildException("body must not be empty", code="empty_body")
-        if len(stripped) > MAX_BODY_LENGTH:
-            raise MessageBuildException(
-                f"body must be at most {MAX_BODY_LENGTH} characters", code="body_too_long"
-            )
-        return stripped
-
     def build(self, notification: Notification, device: Device) -> messaging.Message:
-        title = self._validate_title(notification.title)
-        body = self._validate_body(notification.body)
+        title = (notification.title or "").strip()
+        body = (notification.body or "").strip()
 
         if device.platform != Platform.ANDROID:
-            # Spec scope is Android only; iOS / WebPush are deferred.
             raise MessageBuildException(
                 f"platform {device.platform.value!r} is not supported; only ANDROID",
                 code="unsupported_platform",
@@ -107,22 +79,38 @@ class FirebaseMessageBuilder:
         if not token:
             raise MessageBuildException("device_token must not be empty", code="empty_device_token")
 
-        return messaging.Message(
-            token=token,
-            notification=messaging.Notification(title=title, body=body),
-            data=self._build_data(notification.data_payload),
-            android=self._build_android_config(notification),
-        )
+        data = self._build_data(notification.data_payload)
+        silent = not title and not body and data
+
+        msg_kwargs: dict[str, Any] = {
+            "token": token,
+            "data": data,
+            "android": self._build_android_config(notification),
+        }
+        if not silent:
+            if not title:
+                raise MessageBuildException("title must not be empty", code="empty_title")
+            if len(title) > MAX_TITLE_LENGTH:
+                raise MessageBuildException(
+                    f"title must be at most {MAX_TITLE_LENGTH} characters", code="title_too_long"
+                )
+            if not body:
+                raise MessageBuildException("body must not be empty", code="empty_body")
+            if len(body) > MAX_BODY_LENGTH:
+                raise MessageBuildException(
+                    f"body must be at most {MAX_BODY_LENGTH} characters", code="body_too_long"
+                )
+            msg_kwargs["notification"] = messaging.Notification(title=title, body=body)
+
+        return messaging.Message(**msg_kwargs)
 
     @staticmethod
     def _build_data(payload: dict[str, Any] | None) -> dict[str, str]:
-        """Coerce notification data_payload to FCM's dict[str, str] shape."""
         if not payload:
             return {}
         result: dict[str, str] = {}
         for raw_key, value in payload.items():
-            # Non-string keys are coerced; rebinding avoids PLW2901 (loop var shadow).
-            key: str = raw_key if isinstance(raw_key, str) else str(raw_key)
+            key = raw_key if isinstance(raw_key, str) else str(raw_key)
             try:
                 result[key] = _coerce_data_value(value)
             except Exception as exc:  # pragma: no cover - defensive

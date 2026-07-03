@@ -122,6 +122,18 @@ def main() -> None:
 
     os.environ["CELERY_BROKER_URL"] = REDIS_BROKER
 
+    # Start Redis if not already running
+    import subprocess as _sp
+    try:
+        __import__("redis").from_url("redis://localhost:6379").ping()
+    except Exception:
+        print("Starting Redis...")
+        _sp.Popen(
+            [r"C:\Program Files (x86)\Incredibuild\redis-server.exe", "--port", "6379"],
+            stdout=_sp.DEVNULL, stderr=_sp.DEVNULL,
+        )
+        time.sleep(2)
+
     # Kill stale processes on the target port
     import subprocess as _sp
     _sp.run(
