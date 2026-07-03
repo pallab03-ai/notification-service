@@ -34,16 +34,14 @@ class CreateNotificationRequest(SchemaBase):
     model_config = ConfigDict(extra="forbid")
 
     title: str = Field(
-        ...,
-        min_length=1,
+        default="",
         max_length=255,
-        description="Headline shown to the user.",
+        description="Headline shown to the user (empty for silent push).",
     )
     body: str = Field(
-        ...,
-        min_length=1,
+        default="",
         max_length=4096,
-        description="Message body (4 KB upper bound).",
+        description="Message body (empty for silent push).",
     )
     data_payload: dict[str, Any] | None = Field(
         default=None,

@@ -18,6 +18,18 @@ A full-stack push notification platform — FastAPI backend with Firebase Cloud 
 
 ---
 
+## Key Features
+
+| Feature | iOS (APNs) | Android (FCM) | Status |
+|---------|-----------|---------------|--------|
+| **Permission Handling** | `requestAuthorization` for alert/sound/badge | Runtime `POST_NOTIFICATIONS` permission prompt | Implemented |
+| **Token Registration** | APNs device token → server | FCM token → `POST /api/v1/devices` | Implemented |
+| **Payload Management** | JSON alert title/body/data | Notification + `data_payload` (JSONB) | Implemented |
+| **Foreground & Background** | `willPresent` / `didReceive` | `onMessageReceived` + system notification | Implemented |
+| **Background Modes** | Silent push / `content-available` | Data-only message (no `notification` field) | Implemented |
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |

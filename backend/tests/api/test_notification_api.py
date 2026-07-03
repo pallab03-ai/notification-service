@@ -551,7 +551,7 @@ class TestCreateEndpoint:
         # extra="forbid" and Pydantic returns 422.
         assert response.status_code == 422
 
-    def test_empty_title_returns_422(
+    def test_empty_title_with_body_creates(
         self,
         notification_client: TestClient,
         config: AuthConfig,
@@ -569,7 +569,7 @@ class TestCreateEndpoint:
                 "priority": "normal",
             },
         )
-        assert response.status_code == 422
+        assert response.status_code == 201
 
     def test_invalid_priority_returns_422(
         self,

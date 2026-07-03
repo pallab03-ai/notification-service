@@ -130,8 +130,13 @@ class NotificationService(BaseService[Notification]):
     ) -> Notification:
        
         self._require_uuid(user_id, name="user_id")
-        title = self._validate_text(title, name="title")
-        body = self._validate_text(body, name="body")
+        title = title.strip()
+        body = body.strip()
+        # Silent push: data_payload without title/body is valid
+        if not title and not body and not data_payload:
+            raise ValidationException(
+                "title, body, or data_payload must be provided", code="empty_notification"
+            )
         if not isinstance(notification_type, NotificationType):
             raise ValidationException(
                 f"notification_type must be a NotificationType member, "

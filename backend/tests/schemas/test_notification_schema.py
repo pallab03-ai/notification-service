@@ -133,23 +133,23 @@ class TestNotificationCreate:
                 priority=Priority.LOW,
             )
 
-    def test_title_is_required(self) -> None:
-        with pytest.raises(ValidationError):
-            NotificationCreate(  # type: ignore[call-arg]
-                user_id=uuid.uuid4(),
-                body="b",
-                notification_type=NotificationType.SYSTEM,
-                priority=Priority.LOW,
-            )
+    def test_title_is_optional(self) -> None:
+        u = NotificationCreate(
+            user_id=uuid.uuid4(),
+            body="b",
+            notification_type=NotificationType.SYSTEM,
+            priority=Priority.LOW,
+        )
+        assert u.title == ""
 
-    def test_body_is_required(self) -> None:
-        with pytest.raises(ValidationError):
-            NotificationCreate(  # type: ignore[call-arg]
-                user_id=uuid.uuid4(),
-                title="t",
-                notification_type=NotificationType.SYSTEM,
-                priority=Priority.LOW,
-            )
+    def test_body_is_optional(self) -> None:
+        u = NotificationCreate(
+            user_id=uuid.uuid4(),
+            title="t",
+            notification_type=NotificationType.SYSTEM,
+            priority=Priority.LOW,
+        )
+        assert u.body == ""
 
     def test_notification_type_is_required(self) -> None:
         with pytest.raises(ValidationError):
@@ -169,15 +169,15 @@ class TestNotificationCreate:
                 notification_type=NotificationType.SYSTEM,
             )
 
-    def test_rejects_empty_title(self) -> None:
-        with pytest.raises(ValidationError):
-            NotificationCreate(
-                user_id=uuid.uuid4(),
-                title="",
-                body="b",
-                notification_type=NotificationType.SYSTEM,
-                priority=Priority.LOW,
-            )
+    def test_accepts_empty_title(self) -> None:
+        u = NotificationCreate(
+            user_id=uuid.uuid4(),
+            title="",
+            body="b",
+            notification_type=NotificationType.SYSTEM,
+            priority=Priority.LOW,
+        )
+        assert u.title == ""
 
     def test_rejects_overlong_title(self) -> None:
         with pytest.raises(ValidationError):
@@ -199,15 +199,15 @@ class TestNotificationCreate:
         )
         assert len(u.title) == 255
 
-    def test_rejects_empty_body(self) -> None:
-        with pytest.raises(ValidationError):
-            NotificationCreate(
-                user_id=uuid.uuid4(),
-                title="t",
-                body="",
-                notification_type=NotificationType.SYSTEM,
-                priority=Priority.LOW,
-            )
+    def test_accepts_empty_body(self) -> None:
+        u = NotificationCreate(
+            user_id=uuid.uuid4(),
+            title="t",
+            body="",
+            notification_type=NotificationType.SYSTEM,
+            priority=Priority.LOW,
+        )
+        assert u.body == ""
 
     def test_rejects_overlong_body(self) -> None:
         with pytest.raises(ValidationError):

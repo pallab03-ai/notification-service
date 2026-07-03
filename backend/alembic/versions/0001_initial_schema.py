@@ -253,8 +253,6 @@ def upgrade() -> None:
             + ")",
             name="ck_notifications_status",
         ),
-        sa.CheckConstraint("length(title) > 0", name="ck_notifications_title_present"),
-        sa.CheckConstraint("length(body) > 0", name="ck_notifications_body_present"),
         sa.PrimaryKeyConstraint("id", name="pk_notifications"),
     )
     op.create_index("ix_notifications_user_id", "notifications", ["user_id"])

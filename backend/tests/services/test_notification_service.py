@@ -345,46 +345,44 @@ async def test_create_notification_with_schedule_and_expiry(
     assert notification.expires_at == when + timedelta(hours=2)
 
 
-async def test_create_notification_empty_title_raises(
+async def test_create_notification_empty_title_and_body_without_data_raises(
     service: NotificationService,
 ) -> None:
     with pytest.raises(ValidationException) as exc_info:
         await service.create_notification(
             user_id=uuid.uuid4(),
             title="",
-            body="Y",
-            notification_type=NotificationType.SYSTEM,
-            priority=Priority.NORMAL,
-        )
-    assert exc_info.value.code == "empty_title"
-
-
-async def test_create_notification_whitespace_title_raises(
-    service: NotificationService,
-) -> None:
-    with pytest.raises(ValidationException) as exc_info:
-        await service.create_notification(
-            user_id=uuid.uuid4(),
-            title="   ",
-            body="Y",
-            notification_type=NotificationType.SYSTEM,
-            priority=Priority.NORMAL,
-        )
-    assert exc_info.value.code == "empty_title"
-
-
-async def test_create_notification_empty_body_raises(
-    service: NotificationService,
-) -> None:
-    with pytest.raises(ValidationException) as exc_info:
-        await service.create_notification(
-            user_id=uuid.uuid4(),
-            title="X",
             body="",
             notification_type=NotificationType.SYSTEM,
             priority=Priority.NORMAL,
         )
-    assert exc_info.value.code == "empty_body"
+    assert exc_info.value.code == "empty_notification"
+
+
+async def test_create_notification_empty_title_with_body_ok(
+    service: NotificationService,
+) -> None:
+    notif = await service.create_notification(
+        user_id=uuid.uuid4(),
+        title="",
+        body="Y",
+        notification_type=NotificationType.SYSTEM,
+        priority=Priority.NORMAL,
+    )
+    assert notif.title == ""
+
+
+async def test_create_notification_empty_body_with_title_ok(
+    service: NotificationService,
+) -> None:
+    notif = await service.create_notification(
+        user_id=uuid.uuid4(),
+        title="X",
+        body="",
+        notification_type=NotificationType.SYSTEM,
+        priority=Priority.NORMAL,
+    )
+    assert notif.body == ""
 
 
 async def test_create_notification_invalid_type_raises(
